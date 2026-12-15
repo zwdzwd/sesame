@@ -1,3 +1,10 @@
+CHANGES IN VERSION 1.33.1
+-------------------------
+
+  o getAFs now includes nucleotide variant (nv) probes alongside rs probes.
+    nv values are raw beta values, not variant allele fractions; see
+    ?getAFs for masking and normal-baseline guidance.
+
 CHANGES IN VERSION 1.31.12
 -------------------------
 

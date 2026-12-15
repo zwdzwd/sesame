@@ -259,9 +259,19 @@ getAFTypeIbySumAlleles <- function(sdf, known.ccs.only = TRUE) {
 
 #' Get allele frequency
 #'
+#' @details The \code{nv} values (EPICv2 probes for cancer somatic mutations) are raw
+#' beta values, not calibrated variant allele fractions. Many \code{nv}
+#' probes read intermediate even at wild-type sites, because internal CpGs in
+#' the probe sequence differ between the two Type-I alleles and affect
+#' hybridization and extension (Kaur et al. 2023, Epigenetics Communications
+#' 3:6). Mask probes that fail detection (e.g., \code{pOOBAH}) and call a
+#' mutation as a shift from the same probe in normal reference samples.
+#'
 #' @param sdf \code{SigDF}
 #' @param ... additional options to getBetas
-#' @return allele frequency
+#' @return A named numeric vector of beta values for probes whose IDs start with
+#' \code{rs} or \code{nv}, followed by allele frequencies for known
+#' color-channel-switching probes.
 #' @examples
 #' sesameDataCache() # if not done yet
 #' sdf <- sesameDataGet('EPIC.1.SigDF')
@@ -269,7 +279,9 @@ getAFTypeIbySumAlleles <- function(sdf, known.ccs.only = TRUE) {
 #' @export
 getAFs <- function(sdf, ...) {
     betas <- getBetas(sdf, ...)
-    c(betas[startsWith(names(betas), "rs")], getAFTypeIbySumAlleles(sdf))
+    ids <- names(betas)
+    keep <- startsWith(ids, "rs") | startsWith(ids, "nv")
+    c(betas[keep], getAFTypeIbySumAlleles(sdf))
 }
 
 ## return NULL if failed
